@@ -1,0 +1,27 @@
+version: "3.8"
+
+# Minimal single-container Airflow setup for local development/demo purposes.
+# For production, use the official multi-service docker-compose from
+# https://airflow.apache.org/docs/apache-airflow/stable/docker-compose.yaml
+
+services:
+  airflow:
+    image: apache/airflow:2.9.3-python3.11
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=sqlite:////opt/airflow/airflow.db
+      - AIRFLOW__CORE__DAGS_FOLDER=/opt/airflow/dags
+      - PYTHONPATH=/opt/airflow
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ../plugins:/opt/airflow/plugins
+      - ../pipelines:/opt/airflow/pipelines
+      - ../data:/opt/airflow/data
+    ports:
+      - "8080:8080"
+    command: >
+      bash -c "airflow db init &&
+               airflow users create --username admin --password admin
+                 --firstname Admin --lastname User --role Admin --email admin@example.com &&
+               airflow webserver & airflow scheduler"

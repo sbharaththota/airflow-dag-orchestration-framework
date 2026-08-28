@@ -1,0 +1,2 @@
+apache-airflow>=2.9.0,<3.0.0
+pytest>=8.0.0
